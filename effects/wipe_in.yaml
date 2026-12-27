@@ -5,7 +5,7 @@ addressable_lambda:
     static int x = 0;
     if (initial_run) {
       x = 0;
-      it.all() = ESPColor(0,0,0);
+      it.all() = Color(0,0,0);
     }
     if (x < it.size()) {
       it[x] = current_color;

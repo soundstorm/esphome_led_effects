@@ -9,6 +9,8 @@ addressable_lambda:
     const int update_interval_ms = 16;
     const float transition_steps = (float)transition_ms / update_interval_ms;
     
+    auto rnd = [](int max) -> int { return max > 0 ? random_uint32() % max : 0; };  // 0..max-1
+    
     int num_bars = it.size() / bar_width;
     
     static std::vector<int> bar_delays;
@@ -22,8 +24,8 @@ addressable_lambda:
       
       // Initialize each bar with random delays and colors
       for (int i = 0; i < num_bars; i++) {
-        bar_delays[i] = random(0, (int)transition_steps);
-        bar_colors[i] = random(0, 3);
+        bar_delays[i] = rnd((int)transition_steps);
+        bar_colors[i] = rnd(3);
         bar_transition[i] = 1.0;  // Start fully transitioned
       }
     }
@@ -43,7 +45,7 @@ addressable_lambda:
           bar_colors[bar] = (bar_colors[bar] + 1) % 3;
           bar_transition[bar] = 0.0;
           // New random delay for next cycle (0-1500ms worth of steps)
-          bar_delays[bar] = random(0, (int)transition_steps);
+          bar_delays[bar] = rnd((int)transition_steps);
         }
       }
       
@@ -78,7 +80,7 @@ addressable_lambda:
       );
       
       // Add flicker intensity variation
-      int flicker = random(220, 255);
+      int flicker = 220 + rnd(35);
       current_color = Color(
         (current_color.r * flicker) / 255,
         (current_color.g * flicker) / 255,

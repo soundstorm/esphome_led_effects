@@ -23,11 +23,11 @@ addressable_lambda:
         current_colors.push_back(random_color);
         target_colors.push_back(random_color);
       }
-      last_change = esphome::millis();
+      last_change = millis();
       initialized = true;
     }
     
-    uint32_t now = esphome::millis();
+    uint32_t now = millis();
     
     // Generate new target colors every 3 seconds
     if (now - last_change >= change_interval) {

@@ -1,7 +1,7 @@
 addressable_lambda:
   name: Candy Cane
   update_interval: 150ms
-  lambda:
+  lambda: |-
     static int state = 0;
     const int width = 16;
 

@@ -1,20 +1,35 @@
 # Adapted from https://github.com/esphome/feature-requests/issues/265#issuecomment-532933883
 # Vertical Flames
+#
+# Optional vars when including this file:
+#   flames_name:    effect name, must be unique per light
+#   flames_reverse: "false" (default), "true" or a C++ expression such as
+#                   "id(my_switch).state" to change direction at runtime.
+#                   Keep the quotes, an unquoted true does not compile.
+#
+#   - !include
+#     file: esphome_led_effects/effects/flames.yaml
+#     vars: {flames_name: "Flames down", flames_reverse: "true"}
+defaults:
+  flames_name: "Flames Vertical"
+  flames_reverse: "false"
 addressable_lambda:
-  name: "Flames Vertical"
+  name: "${flames_name}"
   update_interval: 18ms
   lambda: |-
     // You may adjust the following two variables as well as the update_interval to fit your needs
     const uint8_t Cooling  = 55;
     const uint8_t Sparking = 110;
     
-    // Use byte* instead of byte[] to allow dynamic allocation based on number of pixels
-    static byte *heat = (byte*) calloc(it.size(), sizeof(byte));
+    auto rnd = [](int max) -> int { return max > 0 ? random_uint32() % max : 0; };  // 0..max-1
+
+    // Use uint8_t* instead of uint8_t[] to allow dynamic allocation based on number of pixels
+    static uint8_t *heat = (uint8_t*) calloc(it.size(), sizeof(uint8_t));
     int cooldown;
 
     // Step 1.  Cool down every cell a little
     for (uint16_t i = 0; i < it.size(); i++) {
-      cooldown = random(0, ((Cooling * 10) / it.size()) + 2);
+      cooldown = rnd(((Cooling * 10) / it.size()) + 2);
 
       if (cooldown > heat[i]) {
         heat[i] = 0;
@@ -29,30 +44,29 @@ addressable_lambda:
     }
 
     // Step 3.  Randomly ignite new 'sparks' near the bottom
-    if (random(255) < Sparking) {
-      int y = random(min(it.size() / 10, 7));
-      heat[y] = heat[y] + random(160, 255);
+    if (rnd(255) < Sparking) {
+      int y = rnd(std::min<int>(it.size() / 10, 7));
+      heat[y] = std::min(heat[y] + 160 + rnd(95), 255);  // saturate instead of overflowing
     }
+
+    const bool reverse = ${flames_reverse};
 
     // Step 4.  Convert heat to LED colors
     for (uint16_t Pixel = 0; Pixel < it.size(); Pixel++) {
       // Scale 'heat' down from 0-255 to 0-191
-      byte t192 = round((heat[Pixel] / 255.0) * 191);
+      uint8_t t192 = round((heat[Pixel] / 255.0) * 191);
 
       // calculate ramp up from
-      byte heatramp = t192 & 0x3F; // 0..63
+      uint8_t heatramp = t192 & 0x3F; // 0..63
       heatramp <<= 2; // scale up to 0..252
 
       // figure out which third of the spectrum we're in:
-      //this is where you can reverse the effect by switching the commented out lines in all 3 places.
+      int index = reverse ? it.size() - Pixel - 1 : Pixel;
       if (t192 > 0x80) {                     // hottest
-        //it[it.size() - Pixel - 1] = ESPColor(255, 255, heatramp);
-        it[Pixel] = ESPColor(255, 255, heatramp);
+        it[index] = Color(255, 255, heatramp);
       } else if (t192 > 0x40 ) {             // middle
-        //it[it.size() - Pixel - 1] = ESPColor(255, heatramp, 0);
-        it[Pixel] = ESPColor(255, heatramp, 0);
+        it[index] = Color(255, heatramp, 0);
       } else {                               // coolest
-        //it[it.size() - Pixel - 1] = ESPColor(heatramp, 0, 0);
-        it[Pixel] = ESPColor(heatramp, 0, 0);
+        it[index] = Color(heatramp, 0, 0);
       }
     }

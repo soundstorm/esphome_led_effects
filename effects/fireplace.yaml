@@ -3,6 +3,10 @@ addressable_lambda:
   update_interval: 16ms
   lambda: |-
     // TODO: tune
+    auto rnd = [](int max) -> int { return max > 0 ? random_uint32() % max : 0; };  // 0..max-1
+    // Replacements for the FastLED helpers of the same name
+    auto scale8_video = [](uint8_t i, uint8_t scale) -> uint8_t { return ((i * scale) >> 8) + ((i && scale) ? 1 : 0); };
+    auto qadd8 = [](uint8_t a, uint8_t b) -> uint8_t { return std::min(a + b, 255); };
     int _hue = 2; // id(want_fireplace_hue);
     int _ambient = 1; // id(want_fireplace_ambient);
     int _steps = 10; // id(want_fireplace_steps);
@@ -32,11 +36,11 @@ addressable_lambda:
     };
     for (auto i = 0; i < it.size(); ++i) {
       if (!leds[i].steps) {
-        int v = random8() - leds[i].current / 100;
+        int v = rnd(256) - leds[i].current / 100;
         if (v > 0) {
-          leds[i].steps = random(60 * _steps / 100, _steps);
+          leds[i].steps = 60 * _steps / 100 + rnd(_steps - 60 * _steps / 100);
         } else {
-          leds[i].steps = random(_steps, 140 * _steps / 100);
+          leds[i].steps = _steps + rnd(140 * _steps / 100 - _steps);
         }
         leds[i].delta = 100 * v / leds[i].steps;
       } else {
@@ -44,5 +48,5 @@ addressable_lambda:
         leds[i].steps--;
       }
       int h = leds[i].current / 100;
-      it[i] = light::ESPHSVColor(_hue + scale8_video(h, 8), 255, gamma8[qadd8(h, _ambient)]);
+      it[i] = ESPHSVColor(_hue + scale8_video(h, 8), 255, gamma8[qadd8(h, _ambient)]);
     }

@@ -8,5 +8,5 @@ addressable_lambda:
     }
     if (x > 0) {
       x -= 1; 
-      it[x] = ESPColor(0,0,0);
+      it[x] = Color(0,0,0);
     }

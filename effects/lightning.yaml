@@ -3,22 +3,23 @@ addressable_lambda:
   name: "Lightning"
   update_interval: 24ms
   lambda: |-
+    auto rnd = [](int max) -> int { return max > 0 ? random_uint32() % max : 0; };  // 0..max-1
     static uint16_t next_frame = 0;
     static uint16_t frame = 0;
     static uint8_t flashes = 0;
     uint16_t px_start = 0;
     uint16_t px_end   = 0;
-    px_start = random(it.size());
-    px_end = px_start + 1 + random(it.size() - px_start);
+    px_start = rnd(it.size());
+    px_end = px_start + 1 + rnd(it.size() - px_start);
     if (!frame) { // first frame
-      flashes = 4 + random(5);
-      next_frame = flashes * 2 + 5 + random(255);
+      flashes = 4 + rnd(5);
+      next_frame = flashes * 2 + 5 + rnd(255);
       it.all() = esphome::Color::BLACK;
     }
     if (frame == 0) { // first frame less intensity
       it.range(px_start, px_end) = current_color * 63;
     } else if (frame > 3 && !(frame & 1) && flashes) {
-      uint8_t bri = 255 / (1 + random(2));
+      uint8_t bri = 255 / (1 + rnd(2));
       it.range(px_start, px_end) = current_color * bri;
       flashes--;
     } else {
