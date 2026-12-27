@@ -1,0 +1,5 @@
+# Git package wrapper for effects/wheel_of_color.yaml, needs vars: {light_id: <id of your light>}
+light:
+  - id: !extend ${light_id}
+    effects:
+      - !include ../effects/wheel_of_color.yaml

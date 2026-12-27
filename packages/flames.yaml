@@ -1,0 +1,13 @@
+# Git package wrapper for effects/flames.yaml, needs vars: {light_id: <id of your light>}
+# Optional vars: flames_name, flames_reverse (see README)
+defaults:
+  flames_name: "Flames Vertical"
+  flames_reverse: "false"
+light:
+  - id: !extend ${light_id}
+    effects:
+      - !include
+        file: ../effects/flames.yaml
+        vars:
+          flames_name: "${flames_name}"
+          flames_reverse: "${flames_reverse}"

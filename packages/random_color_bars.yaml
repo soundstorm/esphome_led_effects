@@ -1,0 +1,5 @@
+# Git package wrapper for effects/random_color_bars, needs vars: {light_id: <id of your light>}
+light:
+  - id: !extend ${light_id}
+    effects:
+      - !include ../effects/random_color_bars
